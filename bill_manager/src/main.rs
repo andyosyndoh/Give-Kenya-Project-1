@@ -1,3 +1,89 @@
+use std::collections::HashMap;
+use std::io::{self, Write};
+
+#[derive(Debug, Clone)]
+struct Bill {
+    name: String,
+    amount: f64,
+}
+
+struct BillManager {
+    bills: HashMap<String, Bill>,
+}
+
+impl BillManager {
+    fn new() -> Self {
+        Self {
+            bills: HashMap::new(),
+        }
+    }
+
+    fn add_bill(&mut self) {
+        let name = prompt("Enter bill name: ");
+        if name.is_empty() {
+            println!("Bill name cannot be empty.");
+            return;
+        }
+        if self.bills.contains_key(&name) {
+            println!("A bill with that name already exists.");
+            return;
+        }
+        match prompt("Enter amount owed: ").parse::<f64>() {
+            Ok(amount) if amount >= 0.0 => {
+                self.bills.insert(name.clone(), Bill { name, amount });
+                println!("Bill added.");
+            }
+            _ => println!("Invalid amount. Please enter a non-negative number."),
+        }
+    }
+
+    fn view_bills(&self) {
+        if self.bills.is_empty() {
+            println!("No bills found.");
+            return;
+        }
+        println!("\n{:<30} {}", "Bill Name", "Amount Owed");
+        println!("{}", "-".repeat(42));
+        let mut entries: Vec<&Bill> = self.bills.values().collect();
+        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        for bill in entries {
+            println!("{:<30} ${:.2}", bill.name, bill.amount);
+        }
+        println!();
+    }
+}
+
+fn prompt(message: &str) -> String {
+    print!("{}", message);
+    io::stdout().flush().expect("Failed to flush stdout");
+    let mut input = String::new();
+    io::stdin().read_line(&mut input).expect("Failed to read input");
+    input.trim().to_string()
+}
+
+fn print_menu() {
+    println!("=============================");
+    println!("       Bill Manager Menu     ");
+    println!("=============================");
+    println!("1. Add bill");
+    println!("2. View bills");
+    println!("3. Quit");
+    println!("-----------------------------");
+}
+
 fn main() {
-    println!("Hello, world!");
+    let mut manager = BillManager::new();
+    loop {
+        print_menu();
+        let choice = prompt("Enter your choice: ");
+        match choice.as_str() {
+            "1" => manager.add_bill(),
+            "2" => manager.view_bills(),
+            "3" => {
+                println!("Goodbye!");
+                break;
+            }
+            _ => println!("Invalid option. Please enter 1, 2, or 3."),
+        }
+    }
 }
