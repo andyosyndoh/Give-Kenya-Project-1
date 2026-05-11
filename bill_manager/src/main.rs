@@ -61,7 +61,7 @@ impl BillManager {
             Ok(amount) if amount >= 0.0 => {
                 if let Some(bill) = self.bills.get_mut(&name) {
                     bill.amount = amount;
-                    println!("Bill '{}' updated to ${:.2}.", name, amount);
+                    println!("Bill '{}' updated to Ksh{:.2}.", name, amount);
                 }
             }
             _ => println!("Invalid amount. No changes made."),
@@ -95,7 +95,7 @@ impl BillManager {
         let mut entries: Vec<&Bill> = self.bills.values().collect();
         entries.sort_by(|a, b| a.name.cmp(&b.name));
         for bill in entries {
-            println!("{:<30} ${:.2}", bill.name, bill.amount);
+            println!("{:<30} Ksh{:.2}", bill.name, bill.amount);
         }
         println!();
     }
