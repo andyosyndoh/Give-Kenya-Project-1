@@ -37,6 +37,23 @@ impl BillManager {
         }
     }
 
+    fn remove_bill(&mut self) {
+        if self.bills.is_empty() {
+            println!("No bills to remove.");
+            return;
+        }
+        self.view_bills();
+        let name = prompt("Enter the name of the bill to remove (or leave blank to cancel): ");
+        if name.is_empty() {
+            println!("Cancelled.");
+            return;
+        }
+        match self.bills.remove(&name) {
+            Some(_) => println!("Bill '{}' removed.", name),
+            None => println!("No bill found with the name '{}'.", name),
+        }
+    }
+
     fn view_bills(&self) {
         if self.bills.is_empty() {
             println!("No bills found.");
@@ -67,7 +84,8 @@ fn print_menu() {
     println!("=============================");
     println!("1. Add bill");
     println!("2. View bills");
-    println!("3. Quit");
+    println!("3. Remove bill");
+    println!("4. Quit");
     println!("-----------------------------");
 }
 
@@ -79,11 +97,12 @@ fn main() {
         match choice.as_str() {
             "1" => manager.add_bill(),
             "2" => manager.view_bills(),
-            "3" => {
+            "3" => manager.remove_bill(),
+            "4" => {
                 println!("Goodbye!");
                 break;
             }
-            _ => println!("Invalid option. Please enter 1, 2, or 3."),
+            _ => println!("Invalid option. Please enter 1–4."),
         }
     }
 }
